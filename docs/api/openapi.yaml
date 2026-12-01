@@ -13,6 +13,184 @@ tags:
 
 paths:
   # >>> INICIO PATHS WASHINGTON
+  /api/v1/borradores:
+    post:
+      tags: [Borradores]
+      summary: Crea un borrador de evento intercultural
+      description: Requiere rol DOCENTE.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Identifica la petición para que, si se envía de nuevo con la misma clave, no se cree un borrador duplicado y se devuelva el que ya existe
+          schema:
+            type: string
+            format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c6a-1d5f0a2b7e41
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorradorSolicitud'
+      responses:
+        '201':
+          description: Borrador creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '200':
+          description: Petición repetida con la misma clave y el mismo cuerpo; devuelve el borrador ya creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: Datos inválidos, falta la clave o se reutiliza con otro cuerpo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: "La solicitud tiene datos que no cumplen las reglas del borrador."
+                instance: /api/v1/borradores
+                errores:
+                  - campo: horaFin
+                    mensaje: "La hora de fin debe ser posterior a la hora de inicio."
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: "No se envió el token de acceso o el token no es válido o ya expiró."
+                instance: /api/v1/borradores
+        '403':
+          description: El usuario no tiene rol DOCENTE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: "Solo los usuarios con rol DOCENTE pueden crear borradores."
+                instance: /api/v1/borradores
+        '404':
+          description: El tipo de evento o el lugar no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: "No existe un lugar con el identificador 999."
+                instance: /api/v1/borradores
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: "Ocurrió un error inesperado. Intente nuevamente más tarde."
+                instance: /api/v1/borradores
+
+  /api/v1/borradores/{id}:
+    get:
+      tags: [Borradores]
+      summary: Consulta un borrador por su identificador
+      description: Solo el docente propietario puede consultar el borrador.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Borrador encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorradorRespuesta'
+        '400':
+          description: El identificador no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: "El identificador enviado no es un número válido."
+                instance: /api/v1/borradores/abc
+                errores:
+                  - campo: id
+                    mensaje: "El id debe ser un número entero mayor o igual a 1."
+        '401':
+          description: Falta el token o no es válido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: "No se envió el token de acceso o el token no es válido o ya expiró."
+                instance: /api/v1/borradores/15
+        '403':
+          description: El borrador pertenece a otro docente
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: "El borrador 15 pertenece a otro docente y solo su propietario puede consultarlo."
+                instance: /api/v1/borradores/15
+        '404':
+          description: El borrador no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: "No existe un borrador con el identificador 999."
+                instance: /api/v1/borradores/999
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: "Ocurrió un error inesperado. Intente nuevamente más tarde."
+                instance: /api/v1/borradores/15
   # <<< FIN PATHS WASHINGTON
 
   # >>> INICIO PATHS JORDAN
@@ -86,6 +264,70 @@ components:
                 example: El título es obligatorio.
 
     # >>> INICIO SCHEMAS WASHINGTON
+    BorradorSolicitud:
+      type: object
+      required: [titulo, descripcion, tipoEventoId, lugarId, fecha, horaInicio, horaFin, aforo, responsableCorreo]
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Festival de Saberes Ancestrales
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          example: Encuentro de saberes, música y gastronomía de los pueblos del Ecuador.
+        tipoEventoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        lugarId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 4
+        fecha:
+          type: string
+          format: date
+          example: "2026-12-15"
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: "09:00"
+        horaFin:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: Hora de finalización del evento; debe ser posterior a la hora de inicio.
+          example: "12:00"
+        aforo:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Cantidad máxima de asistentes. Si el lugar es cerrado, se indica un número entero mayor que cero; si el lugar es abierto, el valor es null.
+          example: 120
+        responsableCorreo:
+          type: string
+          format: email
+          example: docente.ejemplo@uteq.edu.ec
+    BorradorRespuesta:
+      allOf:
+        - $ref: '#/components/schemas/BorradorSolicitud'
+        - type: object
+          required: [id, fechaCreacion]
+          properties:
+            id:
+              type: integer
+              format: int64
+              minimum: 1
+              example: 15
+            fechaCreacion:
+              type: string
+              format: date-time
+              example: "2026-11-30T10:15:00Z"
+
     # <<< FIN SCHEMAS WASHINGTON
 
     # >>> INICIO SCHEMAS JORDAN
