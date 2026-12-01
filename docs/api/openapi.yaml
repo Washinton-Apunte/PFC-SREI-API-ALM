@@ -1,0 +1,97 @@
+openapi: 3.0.3
+info:
+  title: SREI - API de servicio-eventos
+  version: 1.0.0
+  description: Contrato del API REST de servicio-eventos del SREI para gestionar borradores, propuestas y eventos.
+servers:
+  - url: http://localhost:8080
+    description: Servidor local previsto
+tags:
+  - name: Borradores
+  - name: Propuestas
+  - name: Eventos
+
+paths:
+  # >>> INICIO PATHS WASHINGTON
+  # <<< FIN PATHS WASHINGTON
+
+  # >>> INICIO PATHS JORDAN
+  # <<< FIN PATHS JORDAN
+
+  # >>> INICIO PATHS CESAR
+  # <<< FIN PATHS CESAR
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Identificador del recurso
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 15
+
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Formato único de error, basado en Problem Details (RFC 9457)
+      required:
+        - type
+        - title
+        - status
+        - detail
+        - instance
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://srei.example/problemas/no-encontrado
+        title:
+          type: string
+          example: Recurso no encontrado
+        status:
+          type: integer
+          format: int32
+          example: 404
+        detail:
+          type: string
+          example: No existe el borrador solicitado.
+        instance:
+          type: string
+          format: uri-reference
+          example: /api/v1/borradores/999
+        errores:
+          type: array
+          description: Errores por campo; se usa en las validaciones
+          items:
+            type: object
+            required:
+              - campo
+              - mensaje
+            properties:
+              campo:
+                type: string
+                example: titulo
+              mensaje:
+                type: string
+                example: El título es obligatorio.
+
+    # >>> INICIO SCHEMAS WASHINGTON
+    # <<< FIN SCHEMAS WASHINGTON
+
+    # >>> INICIO SCHEMAS JORDAN
+    # <<< FIN SCHEMAS JORDAN
+
+    # >>> INICIO SCHEMAS CESAR
+    # <<< FIN SCHEMAS CESAR
+
+# FIN DEL CONTRATO
