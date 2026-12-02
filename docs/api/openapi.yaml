@@ -194,6 +194,267 @@ paths:
   # <<< FIN PATHS WASHINGTON
 
   # >>> INICIO PATHS JORDAN
+  /api/v1/propuestas:
+    post:
+      tags: [Propuestas]
+      summary: Envía un borrador como propuesta de evento
+      description: >
+        Requiere rol DOCENTE y ser propietario del borrador.
+        El borrador debe estar completo, incluidos la imagen y el informe
+        exigidos por el proceso, cuya carga queda fuera de este contrato.
+        Crea una propuesta PENDIENTE y asigna fechaEnvio desde el servidor.
+        Si ya existe una propuesta para el borrador, devuelve la existente
+        sin duplicarla ni modificar su estado.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PropuestaSolicitud'
+            example:
+              borradorId: 15
+      responses:
+        '201':
+          description: Propuesta creada en estado PENDIENTE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+              example:
+                id: 8
+                borradorId: 15
+                estado: PENDIENTE
+                observacion: null
+                fechaEnvio: "2026-12-01T10:30:00-05:00"
+                fechaResolucion: null
+                docenteCorreo: docente.ejemplo@uteq.edu.ec
+        '200':
+          description: Ya existe una propuesta para el borrador; se devuelve sin crear otra
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+              example:
+                id: 8
+                borradorId: 15
+                estado: PENDIENTE
+                observacion: null
+                fechaEnvio: "2026-12-01T10:30:00-05:00"
+                fechaResolucion: null
+                docenteCorreo: docente.ejemplo@uteq.edu.ec
+        '400':
+          description: Cuerpo inválido o borrador incompleto
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: El borrador debe tener una imagen y un informe antes de enviarse.
+                instance: /api/v1/propuestas
+                errores:
+                  - campo: borradorId
+                    mensaje: El borrador 15 está incompleto.
+        '401':
+          description: Token ausente, inválido o expirado
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token de acceso válido.
+                instance: /api/v1/propuestas
+        '403':
+          description: El usuario no es DOCENTE o no es propietario del borrador
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el docente propietario puede enviar el borrador.
+                instance: /api/v1/propuestas
+        '404':
+          description: El borrador indicado no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe un borrador con el identificador 999.
+                instance: /api/v1/propuestas
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado. Intente nuevamente más tarde.
+                instance: /api/v1/propuestas
+
+
+  /api/v1/propuestas/{id}:
+    patch:
+      tags: [Propuestas]
+      summary: Resuelve una propuesta de evento
+      description: >
+        Requiere rol COORDINADOR. Solo permite resolver propuestas
+        en estado PENDIENTE. Al rechazar, observacion es obligatoria
+        y debe contener texto distinto de espacios.
+        El servidor asigna fechaResolucion.
+        Al aprobar, el evento se publica en el muro.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolucionSolicitud'
+            examples:
+              rechazo:
+                summary: Rechazar con una observación
+                value:
+                  estado: RECHAZADO
+                  observacion: Completar la agenda
+              aprobacion:
+                summary: Aprobar la propuesta
+                value:
+                  estado: APROBADO
+      responses:
+        '200':
+          description: Propuesta resuelta correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PropuestaRespuesta'
+              examples:
+                rechazo:
+                  summary: Propuesta rechazada
+                  value:
+                    id: 8
+                    borradorId: 15
+                    estado: RECHAZADO
+                    observacion: Completar la agenda
+                    fechaEnvio: "2026-12-01T10:30:00-05:00"
+                    fechaResolucion: "2026-12-01T11:00:00-05:00"
+                    docenteCorreo: docente.ejemplo@uteq.edu.ec
+                aprobacion:
+                  summary: Propuesta aprobada y evento publicado
+                  value:
+                    id: 8
+                    borradorId: 15
+                    estado: APROBADO
+                    observacion: null
+                    fechaEnvio: "2026-12-01T10:30:00-05:00"
+                    fechaResolucion: "2026-12-01T11:00:00-05:00"
+                    docenteCorreo: docente.ejemplo@uteq.edu.ec
+        '400':
+          description: Identificador o cuerpo inválido; rechazo sin observación válida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: Para rechazar la propuesta debe indicar una observación.
+                instance: /api/v1/propuestas/8
+                errores:
+                  - campo: observacion
+                    mensaje: La observación es obligatoria y no puede estar vacía ni contener solo espacios cuando el estado es RECHAZADO.
+        '401':
+          description: Token ausente, inválido o expirado
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: No se envió un token de acceso válido.
+                instance: /api/v1/propuestas/8
+        '403':
+          description: El usuario no tiene rol COORDINADOR
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: Solo el coordinador puede resolver propuestas.
+                instance: /api/v1/propuestas/8
+        '404':
+          description: La propuesta indicada no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: No existe una propuesta con el identificador 999.
+                instance: /api/v1/propuestas/999
+        '409':
+          description: La propuesta ya no está en estado PENDIENTE
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/conflicto
+                title: Conflicto de estado
+                status: 409
+                detail: La propuesta 8 ya fue resuelta y no puede resolverse nuevamente.
+                instance: /api/v1/propuestas/8
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: Ocurrió un error inesperado. Intente nuevamente más tarde.
+                instance: /api/v1/propuestas/8
+
   # <<< FIN PATHS JORDAN
 
   # >>> INICIO PATHS CESAR
@@ -331,6 +592,103 @@ components:
     # <<< FIN SCHEMAS WASHINGTON
 
     # >>> INICIO SCHEMAS JORDAN
+    PropuestaSolicitud:
+      type: object
+      description: Identifica el borrador que el docente desea enviar como propuesta.
+      required:
+        - borradorId
+      properties:
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Identificador del borrador completo que pertenece al docente autenticado.
+          example: 15
+      example:
+        borradorId: 15
+
+    ResolucionSolicitud:
+      type: object
+      description: >
+        Resolución de una propuesta por el coordinador.
+        Si el estado es RECHAZADO, observacion es obligatoria
+        y debe contener texto distinto de espacios.
+      required:
+        - estado
+      properties:
+        estado:
+          type: string
+          enum:
+            - APROBADO
+            - RECHAZADO
+          example: RECHAZADO
+        observacion:
+          type: string
+          maxLength: 500
+          description: Motivo obligatorio cuando se rechaza la propuesta.
+          example: Completar la agenda
+      example:
+        estado: RECHAZADO
+        observacion: Completar la agenda
+
+    PropuestaRespuesta:
+      type: object
+      description: Datos de la propuesta registrada y su resolución.
+      required:
+        - id
+        - borradorId
+        - estado
+        - fechaEnvio
+        - fechaResolucion
+        - docenteCorreo
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 8
+        borradorId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 15
+        estado:
+          type: string
+          enum:
+            - PENDIENTE
+            - APROBADO
+            - RECHAZADO
+          example: PENDIENTE
+        observacion:
+          type: string
+          nullable: true
+          maxLength: 500
+          description: Observación de la resolución, si existe.
+          example: null
+        fechaEnvio:
+          type: string
+          format: date-time
+          description: Fecha y hora de envío, asignadas por el servidor.
+          example: "2026-12-01T10:30:00-05:00"
+        fechaResolucion:
+          type: string
+          format: date-time
+          nullable: true
+          description: Fecha y hora de resolución; null mientras está pendiente.
+          example: null
+        docenteCorreo:
+          type: string
+          format: email
+          description: Correo del docente propietario, obtenido de su identidad autenticada.
+          example: docente.ejemplo@uteq.edu.ec
+      example:
+        id: 8
+        borradorId: 15
+        estado: PENDIENTE
+        observacion: null
+        fechaEnvio: "2026-12-01T10:30:00-05:00"
+        fechaResolucion: null
+        docenteCorreo: docente.ejemplo@uteq.edu.ec
     # <<< FIN SCHEMAS JORDAN
 
     # >>> INICIO SCHEMAS CESAR
