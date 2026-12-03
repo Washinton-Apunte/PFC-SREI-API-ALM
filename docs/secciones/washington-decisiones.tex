@@ -1,0 +1,3 @@
+Toda la API usa un formato único de error basado en Problem Details (RFC 9457) con tipo de contenido \texttt{application/problem+json}. Cada respuesta de error incluye \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, más el arreglo opcional \texttt{errores} que indica qué campo falló y por qué en validaciones 400. Mantener esta estructura en todos los endpoints permite que el cliente maneje un solo tipo de error, ya que los tres recursos del equipo responden igual.
+
+Aunque el enunciado no los pedía, agregué el 403 para validar el rol docente y que cada usuario acceda solo a sus borradores. Además, el equipo definió el 409, pues propuestas lo usa cuando existe un conflicto de estado.
