@@ -1,0 +1,499 @@
+{
+  "info": {
+    "_postman_id": "917699fc-f8aa-4e4c-b846-b3febbdb8f9b",
+    "name": "Propuestas - FORM-TL-03",
+    "description": "Aporte de Jordan Loor: propuestas de servicio-eventos. Dos peticiones y siete ejemplos tomados del contrato OpenAPI 3.0.3. Datos ficticios; backend no ejecutado. Variables de entorno requeridas: baseUrl y token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51796892",
+    "_collection_link": "https://go.postman.co/collection/51796892-917699fc-f8aa-4e4c-b846-b3febbdb8f9b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Propuestas",
+      "item": [
+        {
+          "name": "Enviar propuesta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borradorId\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/propuestas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "propuestas"
+              ]
+            },
+            "description": "Requiere rol DOCENTE y ser propietario del borrador. El borrador debe estar completo, incluidos la imagen y el informe exigidos por el proceso, cuya carga queda fuera de este contrato. Crea una propuesta PENDIENTE y asigna fechaEnvio desde el servidor. Si ya existe una propuesta para el borrador, devuelve la existente sin duplicarla ni modificar su estado.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+          },
+          "response": [
+            {
+              "name": "201 - Propuesta creada",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"borradorId\": 15\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas"
+                  ]
+                },
+                "description": "Requiere rol DOCENTE y ser propietario del borrador. El borrador debe estar completo, incluidos la imagen y el informe exigidos por el proceso, cuya carga queda fuera de este contrato. Crea una propuesta PENDIENTE y asigna fechaEnvio desde el servidor. Si ya existe una propuesta para el borrador, devuelve la existente sin duplicarla ni modificar su estado.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 8,\n  \"borradorId\": 15,\n  \"estado\": \"PENDIENTE\",\n  \"observacion\": null,\n  \"fechaEnvio\": \"2026-12-01T10:30:00-05:00\",\n  \"fechaResolucion\": null,\n  \"docenteCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}"
+            },
+            {
+              "name": "400 - Borrador incompleto",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"borradorId\": 15\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas"
+                  ]
+                },
+                "description": "Requiere rol DOCENTE y ser propietario del borrador. El borrador debe estar completo, incluidos la imagen y el informe exigidos por el proceso, cuya carga queda fuera de este contrato. Crea una propuesta PENDIENTE y asigna fechaEnvio desde el servidor. Si ya existe una propuesta para el borrador, devuelve la existente sin duplicarla ni modificar su estado.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"https://srei.example/problemas/solicitud-invalida\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"El borrador debe tener una imagen y un informe antes de enviarse.\",\n  \"instance\": \"/api/v1/propuestas\",\n  \"errores\": [\n    {\n      \"campo\": \"borradorId\",\n      \"mensaje\": \"El borrador 15 está incompleto.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "404 - Borrador no encontrado",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"borradorId\": 999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas"
+                  ]
+                },
+                "description": "Requiere rol DOCENTE y ser propietario del borrador. El borrador debe estar completo, incluidos la imagen y el informe exigidos por el proceso, cuya carga queda fuera de este contrato. Crea una propuesta PENDIENTE y asigna fechaEnvio desde el servidor. Si ya existe una propuesta para el borrador, devuelve la existente sin duplicarla ni modificar su estado.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"https://srei.example/problemas/no-encontrado\",\n  \"title\": \"Recurso no encontrado\",\n  \"status\": 404,\n  \"detail\": \"No existe un borrador con el identificador 999.\",\n  \"instance\": \"/api/v1/propuestas\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Resolver propuesta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"observacion\": \"Completar la agenda\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/propuestas/8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "propuestas",
+                "8"
+              ]
+            },
+            "description": "Requiere rol COORDINADOR. Solo permite resolver propuestas en estado PENDIENTE. Al rechazar, observacion es obligatoria y debe contener texto distinto de espacios. El servidor asigna fechaResolucion. Al aprobar, el evento se publica en el muro.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+          },
+          "response": [
+            {
+              "name": "200 - Propuesta rechazada",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"observacion\": \"Completar la agenda\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas/8",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas",
+                    "8"
+                  ]
+                },
+                "description": "Requiere rol COORDINADOR. Solo permite resolver propuestas en estado PENDIENTE. Al rechazar, observacion es obligatoria y debe contener texto distinto de espacios. El servidor asigna fechaResolucion. Al aprobar, el evento se publica en el muro.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 8,\n  \"borradorId\": 15,\n  \"estado\": \"RECHAZADO\",\n  \"observacion\": \"Completar la agenda\",\n  \"fechaEnvio\": \"2026-12-01T10:30:00-05:00\",\n  \"fechaResolucion\": \"2026-12-01T11:00:00-05:00\",\n  \"docenteCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}"
+            },
+            {
+              "name": "200 - Propuesta aprobada",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"APROBADO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas/8",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas",
+                    "8"
+                  ]
+                },
+                "description": "Requiere rol COORDINADOR. Solo permite resolver propuestas en estado PENDIENTE. Al rechazar, observacion es obligatoria y debe contener texto distinto de espacios. El servidor asigna fechaResolucion. Al aprobar, el evento se publica en el muro.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 8,\n  \"borradorId\": 15,\n  \"estado\": \"APROBADO\",\n  \"observacion\": null,\n  \"fechaEnvio\": \"2026-12-01T10:30:00-05:00\",\n  \"fechaResolucion\": \"2026-12-01T11:00:00-05:00\",\n  \"docenteCorreo\": \"docente.ejemplo@uteq.edu.ec\"\n}"
+            },
+            {
+              "name": "400 - Rechazo sin observación",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"RECHAZADO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas/8",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas",
+                    "8"
+                  ]
+                },
+                "description": "Requiere rol COORDINADOR. Solo permite resolver propuestas en estado PENDIENTE. Al rechazar, observacion es obligatoria y debe contener texto distinto de espacios. El servidor asigna fechaResolucion. Al aprobar, el evento se publica en el muro.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"https://srei.example/problemas/solicitud-invalida\",\n  \"title\": \"Solicitud inválida\",\n  \"status\": 400,\n  \"detail\": \"Para rechazar la propuesta debe indicar una observación.\",\n  \"instance\": \"/api/v1/propuestas/8\",\n  \"errores\": [\n    {\n      \"campo\": \"observacion\",\n      \"mensaje\": \"La observación es obligatoria y no puede estar vacía ni contener solo espacios cuando el estado es RECHAZADO.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "409 - Propuesta ya resuelta",
+              "originalRequest": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"RECHAZADO\",\n  \"observacion\": \"Completar la agenda\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/propuestas/8",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "propuestas",
+                    "8"
+                  ]
+                },
+                "description": "Requiere rol COORDINADOR. Solo permite resolver propuestas en estado PENDIENTE. Al rechazar, observacion es obligatoria y debe contener texto distinto de espacios. El servidor asigna fechaResolucion. Al aprobar, el evento se publica en el muro.\n\nEjemplos del contrato; no constituyen pruebas ejecutadas contra un backend."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"type\": \"https://srei.example/problemas/conflicto\",\n  \"title\": \"Conflicto de estado\",\n  \"status\": 409,\n  \"detail\": \"La propuesta 8 ya fue resuelta y no puede resolverse nuevamente.\",\n  \"instance\": \"/api/v1/propuestas/8\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
