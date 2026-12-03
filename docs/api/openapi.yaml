@@ -289,6 +289,138 @@ paths:
                 status: 500
                 detail: "Ocurrió un error inesperado. Intente nuevamente más tarde."
                 instance: /api/v1/eventos
+
+  /api/v1/eventos/{id}:
+    put:
+      tags: [Eventos]
+      summary: Actualiza un evento publicado por su identificador
+      description: >
+        Requiere rol COORDINADOR. Realiza el reemplazo completo e idempotente de los datos
+        editables de un evento en estado PUBLICADO, validando que horaFin sea posterior
+        a horaInicio y que aforo sea coherente con el lugar indicado.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventoSolicitud'
+            example:
+              titulo: Festival de Saberes Ancestrales
+              descripcion: Encuentro de saberes, música y gastronomía de los pueblos del Ecuador.
+              tipoEventoId: 2
+              lugarId: 5
+              fecha: "2026-12-16"
+              horaInicio: "10:00"
+              horaFin: "13:00"
+              aforo: 180
+              responsableCorreo: docente.ejemplo@uteq.edu.ec
+      responses:
+        '200':
+          description: Evento actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventoRespuesta'
+              example:
+                id: 3
+                propuestaId: 8
+                titulo: Festival de Saberes Ancestrales
+                descripcion: Encuentro de saberes, música y gastronomía de los pueblos del Ecuador.
+                tipoEventoId: 2
+                lugarId: 5
+                fecha: "2026-12-16"
+                horaInicio: "10:00"
+                horaFin: "13:00"
+                aforo: 180
+                responsableCorreo: docente.ejemplo@uteq.edu.ec
+                estado: PUBLICADO
+                fechaPublicacion: "2026-12-01T11:00:00-05:00"
+                fechaActualizacion: "2026-12-02T14:20:00-05:00"
+        '400':
+          description: Identificador o cuerpo de solicitud inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: "La solicitud tiene datos que no cumplen las reglas del evento."
+                instance: /api/v1/eventos/3
+                errores:
+                  - campo: horaFin
+                    mensaje: "La hora de fin debe ser posterior a la hora de inicio."
+        '401':
+          description: Falta el token o no es válido
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticación requerido
+              schema:
+                type: string
+              example: Bearer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-autenticado
+                title: No autenticado
+                status: 401
+                detail: "No se envió el token de acceso o el token no es válido o ya expiró."
+                instance: /api/v1/eventos/3
+        '403':
+          description: El usuario no tiene rol COORDINADOR
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/sin-permiso
+                title: Sin permiso
+                status: 403
+                detail: "Solo los usuarios con rol COORDINADOR pueden modificar eventos publicados."
+                instance: /api/v1/eventos/3
+        '404':
+          description: El evento, tipo de evento o lugar no existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/no-encontrado
+                title: Recurso no encontrado
+                status: 404
+                detail: "No existe un evento con el identificador 999."
+                instance: /api/v1/eventos/999
+        '409':
+          description: El evento ya no está PUBLICADO o hay conflicto de horario en el lugar
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/conflicto
+                title: Conflicto de estado
+                status: 409
+                detail: "El evento 3 ya finalizó o fue cancelado y no admite actualizaciones."
+                instance: /api/v1/eventos/3
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: "Ocurrió un error inesperado. Intente nuevamente más tarde."
+                instance: /api/v1/eventos/3
   # <<< FIN PATHS CESAR
 
 components:
