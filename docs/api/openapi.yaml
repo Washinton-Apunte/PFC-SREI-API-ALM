@@ -197,6 +197,98 @@ paths:
   # <<< FIN PATHS JORDAN
 
   # >>> INICIO PATHS CESAR
+  /api/v1/eventos:
+    get:
+      tags: [Eventos]
+      summary: Lista eventos publicados con paginación
+      description: >
+        Consulta pública del muro y calendario de eventos interculturales aprobados.
+        No requiere autenticación y admite paginación mediante página y tamaño,
+        además de un filtro opcional por fecha.
+      parameters:
+        - name: pagina
+          in: query
+          required: false
+          description: Número de página a consultar (inicia en 1).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          example: 1
+        - name: tamano
+          in: query
+          required: false
+          description: Cantidad máxima de eventos por página (entre 1 y 50).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 10
+          example: 10
+        - name: fecha
+          in: query
+          required: false
+          description: Filtro opcional por fecha exacta del evento (AAAA-MM-DD).
+          schema:
+            type: string
+            format: date
+          example: "2026-12-15"
+      responses:
+        '200':
+          description: Página de eventos encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventosPaginadosRespuesta'
+              example:
+                eventos:
+                  - id: 3
+                    propuestaId: 8
+                    titulo: Festival de Saberes Ancestrales
+                    descripcion: Encuentro de saberes, música y gastronomía de los pueblos del Ecuador.
+                    tipoEventoId: 2
+                    lugarId: 4
+                    fecha: "2026-12-15"
+                    horaInicio: "09:00"
+                    horaFin: "12:00"
+                    aforo: 120
+                    responsableCorreo: docente.ejemplo@uteq.edu.ec
+                    estado: PUBLICADO
+                    fechaPublicacion: "2026-12-01T11:00:00-05:00"
+                    fechaActualizacion: null
+                pagina: 1
+                tamano: 10
+                totalElementos: 1
+                totalPaginas: 1
+        '400':
+          description: Parámetros de paginación o fecha inválidos
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/solicitud-invalida
+                title: Solicitud inválida
+                status: 400
+                detail: "Los parámetros de paginación enviados no son válidos."
+                instance: /api/v1/eventos
+                errores:
+                  - campo: pagina
+                    mensaje: "El número de página debe ser mayor o igual a 1."
+        '500':
+          description: Error interno del servidor
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                type: https://srei.example/problemas/error-interno
+                title: Error interno
+                status: 500
+                detail: "Ocurrió un error inesperado. Intente nuevamente más tarde."
+                instance: /api/v1/eventos
   # <<< FIN PATHS CESAR
 
 components:
