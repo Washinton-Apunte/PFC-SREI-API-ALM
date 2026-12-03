@@ -1,0 +1,14 @@
+Las rutas usan sustantivos en plural y la versión
+\texttt{/api/v1}. Crear una propuesta se representa con
+\texttt{POST /api/v1/propuestas}; resolverla, con
+\texttt{PATCH /api/v1/propuestas/\{id\}}, porque se modifican
+su estado y observación. Se devuelve 201 al crear y 200 si
+la propuesta ya existe o se resuelve. Los errores distinguen
+datos inválidos (400), falta de autenticación (401), permisos
+insuficientes (403), recursos inexistentes (404), conflicto
+de estado (409) y fallos internos (500).
+ADR-003 contempla \texttt{/api/eventos/**}; el Gateway deberá
+enrutar los tres recursos versionados a servicio-eventos.
+La carga de adjuntos y la generación de imágenes con IA
+(SyRS-007) quedan fuera de este contrato, aunque siguen
+formando parte del diseño.
