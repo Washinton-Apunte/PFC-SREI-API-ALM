@@ -10,20 +10,20 @@
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.15}
 
 % Inserta texto; identifica los fragmentos que aún faltan.
 \newcommand{\parte}[1]{%
   \IfFileExists{secciones/#1.tex}%
-    {\input{secciones/#1.tex}}%
+    {\input{secciones/#1.tex}\par}%
     {\textbf{Falta incorporar: \detokenize{#1}.}\par}%
 }
 
 % Inserta filas dentro de las tablas.
 \makeatletter
 \newcommand{\filas}[1]{%
-  \IfFileExists{secciones/#1.tex}%
-    {\@@input secciones/#1.tex }{}%
+  \@@input secciones/#1.tex %
 }
 \makeatother
 
@@ -37,9 +37,12 @@
 
 \section*{1. Decisiones de diseño}
 
+\begingroup
+\small
 \parte{washington-decisiones}
 \parte{jordan-decisiones}
 \parte{cesar-decisiones}
+\endgroup
 
 \section*{2. Trazabilidad}
 
@@ -63,8 +66,8 @@
 
 \begin{longtable}{|
   >{\raggedright\arraybackslash}p{0.15\linewidth}|
-  >{\raggedright\arraybackslash}p{0.43\linewidth}|
-  >{\raggedright\arraybackslash}p{0.32\linewidth}|}
+  >{\raggedright\arraybackslash}p{0.33\linewidth}|
+  >{\raggedright\arraybackslash}p{0.42\linewidth}|}
 \hline
 \textbf{Integrante} &
 \textbf{Aporte} &
@@ -79,8 +82,11 @@
 
 \section*{4. Declaración de uso de inteligencia artificial}
 
+\textbf{Washington}\par
 \parte{washington-ia}
+\textbf{Jordan}\par
 \parte{jordan-ia}
+\textbf{César}\par
 \parte{cesar-ia}
 
 \end{document}
